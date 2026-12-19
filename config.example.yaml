@@ -1,0 +1,24 @@
+server:
+  listen: ":8081"
+  public_origin: "https://mac-mini.tailnet-xxxx.ts.net"
+log:
+  level: info            # debug | info | warn | error
+  format: json           # json (Docker) | console (local dev)
+database:
+  host: postgres
+  port: 5432
+  name: cubby
+  user: cubby
+  # password: set via CUBBY_DATABASE_PASSWORD
+  max_conns: 10
+blob:
+  root: /data
+  min_free_bytes: 5368709120     # 5 GiB
+upload:
+  part_size: 8388608             # 8 MiB
+  max_file_size: 5368709120      # 5 GiB
+  abandon_after: 24h
+session:
+  ttl: 720h                      # 30 days
+auth:
+  login_rate_per_minute: 5

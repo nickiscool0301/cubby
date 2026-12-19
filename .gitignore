@@ -1,0 +1,15 @@
+config.yaml
+.env
+.devdata/
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+*.test
+*.out
+coverage/
+.DS_Store
+.idea/
+.vscode/
+
+# local notes, not published
+docs/

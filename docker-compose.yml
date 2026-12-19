@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cubby}
+      POSTGRES_DB: ${POSTGRES_DB:-cubby}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      # postgres 18+ images expect the mount at /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: ./server
+    restart: "no"
+    command: ["migrate", "--config", "/etc/cubby/config.yaml"]
+    env_file: .env
+    volumes:
+      - ./config.yaml:/etc/cubby/config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./config.yaml:/etc/cubby/config.yaml:ro
+      - ${CUBBY_DATA_DIR:-/Volumes/Cubby/cubby-data}:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - server
+
+volumes:
+  pgdata:

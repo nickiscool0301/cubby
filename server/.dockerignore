@@ -1,0 +1,6 @@
+.devdata
+*.test
+*.out
+.git
+Dockerfile
+.dockerignore
